@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="AssetManagement.BLL/AssetManagement.BLL.csproj" />
+  <Project Path="AssetManagement.DAL/AssetManagement.DAL.csproj" />
+  <Project Path="AssetManagement.PL/AssetManagement.PL.csproj" />
+</Solution>
