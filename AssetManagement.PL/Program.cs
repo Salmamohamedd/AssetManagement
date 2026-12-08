@@ -1,4 +1,8 @@
+using AssetManagement.BLL.Services.Classes;
+using AssetManagement.BLL.Services.Interfaces;
 using AssetManagement.DAL.Data.Context;
+using AssetManagement.DAL.Data.Repositories.Classes;
+using AssetManagement.DAL.Data.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 namespace AssetManagement.PL
@@ -17,6 +21,10 @@ namespace AssetManagement.PL
             {
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
+
+            builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            builder.Services.AddScoped<ILocationService, LocationService>();
 
             #endregion
             var app = builder.Build();

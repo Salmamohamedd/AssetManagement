@@ -1,0 +1,47 @@
+﻿@model IEnumerable<LocationDto>
+
+@{
+    ViewData["Title"] = "Locations";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Locations</h2>
+    <a asp-action="Create" class="btn btn-success">Create New Location</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No locations found. Please add a new location.
+    </div>
+}
+else
+{
+    <div class="table-responsive mt-5">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Id</th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Description</th>
+                    <th scope="col" class="text-end pe-5">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                @foreach (var location in Model)
+                {
+                    <tr>
+                        <td>@location.Id</td>
+                        <td class="fw-semibold">@location.Name</td>
+                        <td>@location.Description</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@location.Id" class="btn btn-sm btn-outline-info">Details</a>
+                            <a asp-action="Edit" asp-route-id="@location.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@location.Id" class="btn btn-sm btn-outline-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
