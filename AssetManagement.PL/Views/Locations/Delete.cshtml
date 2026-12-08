@@ -1,0 +1,16 @@
+﻿@model LocationDto
+
+@{
+    ViewData["Title"] = "Delete Location"; 
+}
+
+<h2>Delete Location</h2>
+
+<div class="alert alert-warning">
+    Are you sure you want to delete <strong>@Model.Name</strong>?
+</div>
+
+<form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn_danger">Yes, delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>
