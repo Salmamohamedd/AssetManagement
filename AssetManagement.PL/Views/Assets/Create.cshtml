@@ -1,0 +1,56 @@
+﻿@model AssetDto
+
+@{
+    ViewData["Title"] = "New Asset";
+}
+
+<h2>New Asset</h2>
+
+<form asp-action="Create" method="post" asp-controller="Assets">
+    <div calss="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+    <div calss="mb-3">
+        <label asp-for="Code" class="form-label"></label>
+        <input asp-for="Code" class="form-control" />
+        <span asp-validation-for="Code" class="text-danger"></span>
+    </div>
+
+    <div calss="mb-3">
+        <label asp-for="Category" class="form-label"></label>
+        <input asp-for="Category" class="form-control" />
+        <span asp-validation-for="Category" class="text-danger"></span>
+    </div>
+
+    <div calss="mb-3">
+        <label asp-for="Status" class="form-label"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<AssetStatus>()" class="form-select"></select>
+    </div>
+    
+    <div calss="mb-3">
+    <label asp-for="PurchaseDate" class="form-label"></label>
+    <input asp-for="PurchaseDate" class="form-control" />
+    <span asp-validation-for="PurchaseDate" class="text-danger"></span>
+    </div>
+
+    <div calss="mb-3">
+    <label asp-for="LocationId" class="form-label"></label>
+    <select asp-for="LocationId" asp-items="ViewBag.Locations" class="form-select">
+        <option value="0">-- Select Location --</option>
+    </select>
+    <span asp-validation-for="LocationId" class="text-danger"></span>
+    </div>
+   
+    
+    <div class="text-end p-3">
+        <button type="submit" class="btn btn-primary btn-lg" value="Create">Create</button>
+        <a asp-action="Index" class="btn btn-secondary btn-lg">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
