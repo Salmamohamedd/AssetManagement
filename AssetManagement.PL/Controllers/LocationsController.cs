@@ -20,6 +20,7 @@ namespace AssetManagement.PL.Controllers
             return View(location);
         }
 
+        [HttpGet]
         public IActionResult Create() => View();
 
         [HttpPost, ValidateAntiForgeryToken]
