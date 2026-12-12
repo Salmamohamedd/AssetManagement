@@ -26,6 +26,7 @@ namespace AssetManagement.PL
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<ILocationService, LocationService>();
             builder.Services.AddScoped<IAssetService, AssetService>();
+            builder.Services.AddScoped<IWorkOrderService, WorkOrderService>();
 
             #endregion
             var app = builder.Build();
