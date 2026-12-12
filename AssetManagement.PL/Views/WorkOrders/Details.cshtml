@@ -1,0 +1,54 @@
+﻿@model WorkOrderDto
+
+@{
+    ViewData["Title"] = "Work Order Details";
+}
+
+<h2>@Model.Title</h2>
+
+<dl class="row">
+    <dt class="col-sm-3">Asset</dt>
+    <dd class="col-sm-9">@Model.AssetName</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(wo => wo.Description)</dt>
+    <dd class="col-sm-9">@(String.IsNullOrWhiteSpace(Model.Description) ? "-" : Model.Description)</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(wo => wo.Priority)</dt>
+    <dd class="col-sm-9">@Model.Priority</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(wo => wo.Status)</dt>
+    <dd class="col-sm-9">@Model.Status</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(wo => wo.CreatedOn)</dt>
+    <dd class="col-sm-9">@Model.CreatedOn.ToString("yyyy-MM-dd HH:mm")</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(wo => wo.CompletedAt)</dt>
+    <dd class="col-sm-9">@(Model.CompletedAt?.ToString("yyyy-MM-dd") ?? "-")</dd>
+</dl>
+
+<div class="d-felx gap-2">
+    @if(Model.Status == WorkOrderStatus.Open)
+    {
+        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="newStatus" value="@WorkOrderStatus.InProgress" />
+            <button type="submit" class="btn btn-warning">Start Work</button>
+        </form>
+    }
+    else if (Model.Status == WorkOrderStatus.InProgress)
+    {
+        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+            <input type="hidden" name="newStatus" value="@WorkOrderStatus.Completed" />
+            <button type="submit" class="btn btn-warning">Mark Completed</button>
+        </form>
+    }
+
+    <div class="pt-3">
+
+        @if (Model.Status != WorkOrderStatus.Completed)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Back to list</a>
+    </div>
+</div>
+

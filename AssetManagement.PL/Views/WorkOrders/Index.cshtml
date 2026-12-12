@@ -1,0 +1,63 @@
+﻿@model IEnumerable<WorkOrderDto>
+
+@{
+    ViewData["Title"] = "Work Orders";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Work Orders</h2>
+    <a asp-action="Create" class="btn btn-success">Create New Work Order</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No work orders yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive mt-5">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Title</th>
+                    <th scope="col">Asset</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Created</th>
+                    <th scope="col" class="text-end pe-5">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="table-group-divider">
+                @foreach (var order in Model)
+                {
+                    var statusBadge = order.Status switch
+                    {
+                        WorkOrderStatus.Open => "bg-primary",
+                        WorkOrderStatus.InProgress => "bg-warning text-dark",
+                        _ => "bg-success"
+                    };
+                    var priorityBadge = order.Priority switch
+                    {
+                        WorkOrderPriority.Critical => "bg-danger",
+                        WorkOrderPriority.High => "bg-warning text-dark",
+                        WorkOrderPriority.Medium => "bg-info text-dark",
+                        _ => "bg-success"
+                    };
+
+                    <tr>
+                        <td>@order.Title</td>
+                        <td class="fw-semibold">@order.AssetName</td>
+                        <td><span class="badge @priorityBadge">@order.Priority</span></td>
+                        <td><span class="badge @statusBadge">@order.Status</span></td>
+                        <td>@order.CreatedOn.ToString("yyyy-MM-dd")</td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-outline-secondary">Details</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
