@@ -91,6 +91,17 @@ namespace AssetManagement.BLL.Services.Classes
             return true;
         }
 
+        public async Task<bool> AssignAsync(int id,string technicianId)
+        {
+            var order = await _uow.WorkOrders.GetByIdAsync(id);
+            if (order is null || order.Status == WorkOrderStatus.Completed) return false;
+
+            order.AssignedToId = technicianId;
+            _uow.WorkOrders.Update(order);
+            await _uow.SaveChangesAsync();
+            return true;
+        }
+
         private static WorkOrderDto ToDto(WorkOrder w, string? assetName) => new()
         {
             Id = w.Id,

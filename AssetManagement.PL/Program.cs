@@ -1,15 +1,18 @@
 using AssetManagement.BLL.Services.Classes;
 using AssetManagement.BLL.Services.Interfaces;
 using AssetManagement.DAL.Data.Context;
+using AssetManagement.DAL.Data.DataSeeding;
 using AssetManagement.DAL.Data.Repositories.Classes;
 using AssetManagement.DAL.Data.Repositories.Interfaces;
+using AssetManagement.DAL.Models.IdentityModule;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace AssetManagement.PL
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +25,22 @@ namespace AssetManagement.PL
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
             });
 
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.Password.RequiredLength = 6;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireUppercase = false;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddEntityFrameworkStores<ApplicationDbContext>()
+            .AddDefaultTokenProviders();
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
+
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<ILocationService, LocationService>();
@@ -31,6 +50,10 @@ namespace AssetManagement.PL
             #endregion
             var app = builder.Build();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+            }
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
             {
@@ -44,9 +67,9 @@ namespace AssetManagement.PL
             
             app.UseRouting();
 
-            //app.UseAuthorization();
-            //app.UseAuthentication();
-            
+            app.UseAuthentication();
+            app.UseAuthorization();
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

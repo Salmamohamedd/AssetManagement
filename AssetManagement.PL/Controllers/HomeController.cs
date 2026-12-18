@@ -1,9 +1,11 @@
 using AssetManagement.PL.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
 namespace AssetManagement.PL.Controllers
 {
+    [Authorize]
     public class HomeController : Controller
     {
         public IActionResult Index()

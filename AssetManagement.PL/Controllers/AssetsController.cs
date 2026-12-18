@@ -1,10 +1,13 @@
 ﻿using AssetManagement.BLL.DTOs;
 using AssetManagement.BLL.Services.Interfaces;
+using AssetManagement.DAL.Models.IdentityModule;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AssetManagement.PL.Controllers
 {
+    [Authorize]
     public class AssetsController(IAssetService _assets, ILocationService _locations) : Controller
     {
         private async Task LoadLocationsAsync(int? selectedId = null)
@@ -23,6 +26,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Create()
         {
             await LoadLocationsAsync();
@@ -30,6 +34,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Create(AssetDto dto)
         {
             if(await _assets.CodeExistsAsync(dto.Code))
@@ -48,6 +53,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -58,6 +64,7 @@ namespace AssetManagement.PL.Controllers
             return View(asset);
         }
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(AssetDto dto)
         {
             if (await _assets.CodeExistsAsync(dto.Code, dto.Id))
@@ -74,6 +81,7 @@ namespace AssetManagement.PL.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
             var asset = await _assets.GetByIdAsync(id);
@@ -82,6 +90,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var deleted = await _assets.DeleteAsync(id);
