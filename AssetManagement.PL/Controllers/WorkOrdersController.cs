@@ -1,12 +1,16 @@
 ﻿using AssetManagement.BLL.DTOs;
 using AssetManagement.BLL.Services.Interfaces;
+using AssetManagement.DAL.Models.IdentityModule;
 using AssetManagement.DAL.Models.WorkOrderModule;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace AssetManagement.PL.Controllers
 {
-    public class WorkOrdersController(IWorkOrderService _workOrders, IAssetService _assets) : Controller
+    [Authorize]
+    public class WorkOrdersController(IWorkOrderService _workOrders, IAssetService _assets, UserManager<ApplicationUser> _userManager) : Controller
     {
         private async Task LoadAssetsAsync(int? selectedId = null)
         {
@@ -21,10 +25,15 @@ namespace AssetManagement.PL.Controllers
         {
             var order = await _workOrders.GetByIdAsync(id);
             if (order is null) return NotFound();
+
+            var technicians = await _userManager.GetUsersInRoleAsync(ApplicationRoles.Technician);
+            ViewBag.Technicians = new SelectList(
+                technicians.Select(t => new { t.Id, Name = $"{t.FirstName} {t.LastName}" }), "Id", "Name");
             return View(order);
         }
 
         [HttpGet]
+        [Authorize(Roles = $"{ApplicationRoles.Admin}, {ApplicationRoles.Requester}")]
         public async Task<IActionResult> Create()
         {
             await LoadAssetsAsync();
@@ -32,6 +41,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = $"{ApplicationRoles.Admin}, {ApplicationRoles.Requester}")]
         public async Task<IActionResult> Create(WorkOrderDto dto)
         {
             if (!ModelState.IsValid)
@@ -51,6 +61,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(int? id)
         {
             if (!id.HasValue) return BadRequest();
@@ -67,6 +78,7 @@ namespace AssetManagement.PL.Controllers
             return View(order);
         }
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(WorkOrderDto dto)
         {
             if (!ModelState.IsValid) return View(dto);
@@ -84,6 +96,7 @@ namespace AssetManagement.PL.Controllers
 
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = $"{ApplicationRoles.Admin}, {ApplicationRoles.Requester}")]
         public async Task<IActionResult> ChangeStatus(int id, WorkOrderStatus newStatus)
         {
             var (success, error) = await _workOrders.ChangeStatusAsync(id, newStatus);
@@ -94,6 +107,22 @@ namespace AssetManagement.PL.Controllers
             else
                 TempData["Error"] = error;
             return RedirectToAction(nameof(Details), new {id});
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
+        public async Task<IActionResult> Assign(int id, string technicianId)
+        {
+            var tech = await _userManager.FindByIdAsync(technicianId);
+            if (tech is null || !await _userManager.IsInRoleAsync(tech, ApplicationRoles.Technician))
+            {
+                TempData["Error"] = "Please choose a valid technician";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var ok = await _workOrders.AssignAsync(id, technicianId);
+            TempData[ok ? "Success" : "Error"] = ok ? "Technician assigned." : "Could not assign this work order.";
+            return RedirectToAction(nameof(Details), new { id });
         }
     }
 }

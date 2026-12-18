@@ -1,9 +1,12 @@
 ﻿using AssetManagement.BLL.DTOs;
 using AssetManagement.BLL.Services.Interfaces;
+using AssetManagement.DAL.Models.IdentityModule;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AssetManagement.PL.Controllers
 {
+    [Authorize]
     public class LocationsController(ILocationService _service) : Controller
     {
         [HttpGet]
@@ -21,9 +24,11 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public IActionResult Create() => View();
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Create(LocationDto dto)
         {
             if (!ModelState.IsValid) return View(dto);
@@ -33,6 +38,7 @@ namespace AssetManagement.PL.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(int id)
         {
             var location = await _service.GetByIdAsync(id);
@@ -41,6 +47,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Edit(LocationDto dto)
         {
             if (!ModelState.IsValid) return View(dto);
@@ -52,6 +59,7 @@ namespace AssetManagement.PL.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> Delete(int id)
         {
             var location = await _service.GetByIdAsync(id);
@@ -60,6 +68,7 @@ namespace AssetManagement.PL.Controllers
         }
 
         [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = ApplicationRoles.Admin)]
         public async Task<IActionResult> DeleteConfirmed(LocationDto dto)
         {
             var deleted = await _service.DeleteAsync(dto.Id);

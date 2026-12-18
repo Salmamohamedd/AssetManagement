@@ -27,25 +27,35 @@
 </dl>
 
 <div class="d-felx gap-2">
-    @if(Model.Status == WorkOrderStatus.Open)
+    @if (User.IsInRole(ApplicationRoles.Admin) || User.IsInRole(ApplicationRoles.Technician))
     {
-        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
-            <input type="hidden" name="newStatus" value="@WorkOrderStatus.InProgress" />
-            <button type="submit" class="btn btn-warning">Start Work</button>
-        </form>
+        @if (Model.Status == WorkOrderStatus.Open)
+        {
+            <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" name="newStatus" value="@WorkOrderStatus.InProgress" />
+                <button type="submit" class="btn btn-warning">Start Work</button>
+            </form>
+        }
+        else if (Model.Status == WorkOrderStatus.InProgress)
+        {
+            <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
+                <input type="hidden" name="newStatus" value="@WorkOrderStatus.Completed" />
+                <button type="submit" class="btn btn-warning">Mark Completed</button>
+            </form>
+        }
     }
-    else if (Model.Status == WorkOrderStatus.InProgress)
-    {
-        <form asp-action="ChangeStatus" asp-route-id="@Model.Id" method="post">
-            <input type="hidden" name="newStatus" value="@WorkOrderStatus.Completed" />
-            <button type="submit" class="btn btn-warning">Mark Completed</button>
-        </form>
-    }
-
     <div class="pt-3">
 
-        @if (Model.Status != WorkOrderStatus.Completed)
+        @if (Model.Status != WorkOrderStatus.Completed && User.IsInRole(ApplicationRoles.Admin))
         {
+            <div class="mb-3">
+            <form asp-action="Assign" asp-route-id="@Model.Id" method="post" class="mt-3 d-flex gap-2">
+                <select name="technicianId" asp-items="ViewBag.Technicians" class="form-select w-auto">
+                    <option value="">-- Select technician --</option>
+                </select>
+                <button type="submit" class="btn btn-outline-primary">Assign</button>
+            </form>
+            </div>
             <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Edit</a>
         }
         <a asp-action="Index" class="btn btn-secondary">Back to list</a>

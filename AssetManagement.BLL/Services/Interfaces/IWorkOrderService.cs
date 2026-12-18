@@ -10,5 +10,6 @@ namespace AssetManagement.BLL.Services.Interfaces
         Task<bool> CreateAsync(WorkOrderDto workOrderDto);
         Task<bool> UpdateAsync(WorkOrderDto workOrderDto);
         Task<(bool Success, string? Error)> ChangeStatusAsync(int id, WorkOrderStatus newStatus);
+        Task<bool> AssignAsync(int id, string technicianId);
     }
 }
